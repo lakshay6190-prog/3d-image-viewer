@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Image Viewer - Product Details</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(45deg, #0a0e27 0%, #1a0033 25%, #0f0c29 50%, #2d0852 75%, #0a0e27 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            min-height: 100vh;
+            padding: 30px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 0, 127, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(0, 255, 200, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 50% 0%, rgba(138, 43, 226, 0.15) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+            animation: colorPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes colorPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 0 60px rgba(255, 0, 127, 0.4),
+                        0 0 100px rgba(0, 255, 200, 0.3),
+                        0 25px 50px rgba(0, 0, 0, 0.5),
+                        inset 0 0 50px rgba(255, 0, 127, 0.1);
+            backdrop-filter: blur(10px);
+            animation: slideUp 0.6s ease-out, glow 4s ease-in-out infinite;
+            border: 2px solid rgba(255, 0, 127, 0.3);
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 60px rgba(255, 0, 127, 0.4), 0 0 100px rgba(0, 255, 200, 0.3), 0 25px 50px rgba(0, 0, 0, 0.5), inset 0 0 50px rgba(255, 0, 127, 0.1); }
+            50% { box-shadow: 0 0 80px rgba(255, 0, 127, 0.6), 0 0 120px rgba(0, 255, 200, 0.5), 0 25px 50px rgba(0, 0, 0, 0.5), inset 0 0 60px rgba(255, 0, 127, 0.2); }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        header {
+            background: linear-gradient(45deg, #ff007f 0%, #7f00ff 25%, #0099ff 50%, #00ffcc 75%, #ff007f 100%);
+            background-size: 300% 300%;
+            animation: headerGradient 5s ease infinite;
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(255, 0, 127, 0.5), inset 0 0 40px rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes headerGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120"><path d="M0,50 Q300,0 600,50 T1200,50 L1200,120 L0,120 Z" fill="rgba(255,255,255,0.15)"/></svg>');
+            background-repeat: repeat-x;
+            animation: wave 5s linear infinite;
+        }
+
+        @keyframes wave {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(1200px); }
+        }
+
+        header h1 {
+            font-size: 3.5em;
+            margin-bottom: 10px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 0.3),
+                        0 0 40px rgba(0, 255, 200, 0.5);
+            animation: titleBounce 2s ease-in-out infinite;
+        }
+
+        @keyframes titleBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.02); }
+        }
+
+        header p {
+            font-size: 1.3em;
+            opacity: 0.98;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 50px;
+            padding: 50px;
+        }
+
+        .viewer-section {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .upload-area {
+            border: 3px solid transparent;
+            border-radius: 20px;
+            padding: 45px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: linear-gradient(135deg, #f5f7ff 0%, #e8ecff 100%);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(255, 0, 127, 0.2),
+                        inset 0 0 30px rgba(255, 0, 127, 0.1);
+            border: 3px dashed #ff007f;
+            animation: uploadGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes uploadGlow {
+            0%, 100% { box-shadow: 0 0 30px rgba(255, 0, 127, 0.2), inset 0 0 30px rgba(255, 0, 127, 0.1); }
+            50% { box-shadow: 0 0 50px rgba(255, 0, 127, 0.4), inset 0 0 50px rgba(255, 0, 127, 0.2); }
+        }
+
+        .upload-area::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 0, 127, 0.3) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(30px, -30px) rotate(180deg); }
+        }
+
+        .upload-area:hover {
+            background: linear-gradient(135deg, #e8ecff 0%, #d9e0ff 100%);
+            border-color: #0099ff;
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 0 60px rgba(0, 255, 200, 0.4),
+                        0 0 40px rgba(255, 0, 127, 0.3),
+                        15px 15px 40px rgba(0, 255, 200, 0.2);
+        }
+
+        .upload-area.dragover {
+            background: linear-gradient(135deg, #d9e0ff 0%, #c9d4ff 100%);
+            border-color: #00ffcc;
+            transform: scale(1.05) rotate(1deg);
+            box-shadow: 0 0 80px rgba(0, 255, 200, 0.6),
+                        0 0 60px rgba(255, 0, 127, 0.4),
+                        inset 0 0 40px rgba(0, 255, 200, 0.3);
+        }
+
+        .upload-area input {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 4.5em;
+            margin-bottom: 15px;
+            animation: bounce 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) infinite;
+            filter: drop-shadow(0 0 10px rgba(255, 0, 127, 0.6));
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .upload-text h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        .upload-text p {
+            color: #666;
+            font-size: 1em;
+            margin-bottom: 5px;
+        }
+
+        #canvas3d {
+            width: 100%;
+            height: 450px;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a0033 100%);
+            border-radius: 20px;
+            cursor: grab;
+            box-shadow: 0 0 40px rgba(255, 0, 127, 0.3),
+                        0 0 80px rgba(0, 255, 200, 0.2),
+                        inset 0 0 30px rgba(255, 0, 127, 0.1);
+            transition: all 0.3s;
+            border: 2px solid rgba(0, 255, 200, 0.3);
+            animation: canvasGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes canvasGlow {
+            0%, 100% { box-shadow: 0 0 40px rgba(255, 0, 127, 0.3), 0 0 80px rgba(0, 255, 200, 0.2), inset 0 0 30px rgba(255, 0, 127, 0.1); }
+            50% { box-shadow: 0 0 60px rgba(255, 0, 127, 0.5), 0 0 100px rgba(0, 255, 200, 0.4), inset 0 0 40px rgba(0, 255, 200, 0.2); }
+        }
+
+        #canvas3d:hover {
+            box-shadow: 0 0 70px rgba(0, 255, 200, 0.5),
+                        0 0 120px rgba(255, 0, 127, 0.4),
+                        15px 15px 50px rgba(0, 255, 200, 0.3);
+            border-color: rgba(0, 255, 200, 0.6);
+        }
+
+        #canvas3d:active {
+            cursor: grabbing;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #ff007f 0%, #7f00ff 50%, #0099ff 100%);
+            background-size: 200% 200%;
+            color: white;
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.5),
+                        0 5px 15px rgba(255, 0, 127, 0.3);
+            animation: buttonGlow 3s ease infinite;
+        }
+
+        @keyframes buttonGlow {
+            0%, 100% { background-position: 0% 50%; box-shadow: 0 0 20px rgba(255, 0, 127, 0.5), 0 5px 15px rgba(255, 0, 127, 0.3); }
+            50% { background-position: 100% 50%; box-shadow: 0 0 40px rgba(0, 255, 200, 0.6), 0 8px 25px rgba(255, 0, 127, 0.4); }
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 0 50px rgba(0, 255, 200, 0.7),
+                        0 10px 30px rgba(255, 0, 127, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f0f0f0 0%, #e8e8e8 100%);
+            color: #333;
+            border: 2px solid #ddd;
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #e0e0e0 0%, #d5d5d5 100%);
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .details-section {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .detail-box {
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%);
+            padding: 28px;
+            border-radius: 18px;
+            border-left: 5px solid;
+            border-image: linear-gradient(180deg, #ff007f, #7f00ff, #0099ff) 1;
+            box-shadow: 0 0 25px rgba(255, 0, 127, 0.15),
+                        0 0 50px rgba(0, 255, 200, 0.1),
+                        inset 0 0 25px rgba(255, 0, 127, 0.05);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+            background-image: linear-gradient(135deg, #f8f9ff 0%, #f0f2ff 100%), 
+                            linear-gradient(45deg, #ff007f, #7f00ff, #0099ff);
+            background-origin: border-box;
+            background-clip: padding-box, border-box;
+        }
+
+        .detail-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -100px;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255, 0, 127, 0.1) 0%, transparent 70%);
+        }
+
+        .detail-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 40px rgba(255, 0, 127, 0.3),
+                        0 0 60px rgba(0, 255, 200, 0.2),
+                        0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .detail-box h3 {
+            color: #ff007f;
+            margin-bottom: 15px;
+            font-size: 1.25em;
+            font-weight: 900;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.3);
+        }
+
+        .detail-box p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 0.95em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .specs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .spec-item {
+            background: white;
+            padding: 18px;
+            border-radius: 12px;
+            border: 2px solid #f0f0f0;
+            transition: all 0.3s;
+            cursor: default;
+        }
+
+        .spec-item:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        .spec-label {
+            color: #ff007f;
+            font-weight: 700;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 5px rgba(255, 0, 127, 0.3);
+        }
+
+        .spec-value {
+            color: #333;
+            font-size: 1.15em;
+            margin-top: 8px;
+            font-weight: 600;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stars {
+            color: #ff00ff;
+            font-size: 1.8em;
+            letter-spacing: 5px;
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.8),
+                        0 0 20px rgba(0, 255, 200, 0.5);
+            animation: starShine 2s ease-in-out infinite;
+        }
+
+        @keyframes starShine {
+            0%, 100% { text-shadow: 0 0 10px rgba(255, 0, 255, 0.8), 0 0 20px rgba(0, 255, 200, 0.5); }
+            50% { text-shadow: 0 0 20px rgba(255, 0, 255, 1), 0 0 40px rgba(0, 255, 200, 0.8); }
+        }
+
+        .rating span:last-child {
+            color: #667eea;
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+
+        .price {
+            font-size: 2em;
+            color: #667eea;
+            font-weight: 800;
+        }
+
+        .decision-box {
+            background: linear-gradient(45deg, #ff007f 0%, #7f00ff 25%, #0099ff 50%, #00ffcc 75%, #ff007f 100%);
+            background-size: 300% 300%;
+            animation: decisionGradient 4s ease infinite;
+            color: white;
+            padding: 35px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(255, 0, 127, 0.5),
+                        0 0 80px rgba(0, 255, 200, 0.3),
+                        0 10px 40px rgba(0, 0, 0, 0.3),
+                        inset 0 0 40px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        @keyframes decisionGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .decision-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.5; }
+        }
+
+        .decision-box:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 0 70px rgba(255, 0, 127, 0.7),
+                        0 0 100px rgba(0, 255, 200, 0.5),
+                        0 15px 50px rgba(0, 0, 0, 0.4);
+        }
+
+        .decision-box h3 {
+            margin-bottom: 12px;
+            font-size: 1.7em;
+            font-weight: 900;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 0 20px rgba(0, 0, 0, 0.3),
+                        0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .decision-box p {
+            margin-bottom: 20px;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+            font-size: 1.05em;
+        }
+
+        .buy-btn {
+            background: white;
+            color: #667eea;
+            padding: 14px 35px;
+            font-weight: 800;
+            font-size: 1.05em;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .buy-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+        }
+
+        .info-text {
+            background: linear-gradient(135deg, #fff8e1 0%, #ffe8b0 100%);
+            border-left: 5px solid #ffc107;
+            padding: 18px;
+            border-radius: 12px;
+            color: #8b6914;
+            font-size: 0.95em;
+            line-height: 1.7;
+            box-shadow: 0 5px 15px rgba(255, 193, 7, 0.1);
+        }
+
+        .info-text strong {
+            color: #8b6914;
+            font-weight: 700;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+                gap: 30px;
+                padding: 30px 20px;
+            }
+
+            header {
+                padding: 35px 20px;
+            }
+
+            header h1 {
+                font-size: 2em;
+            }
+
+            header p {
+                font-size: 1em;
+            }
+
+            .specs {
+                grid-template-columns: 1fr;
+            }
+
+            #canvas3d {
+                height: 300px;
+            }
+
+            .upload-area {
+                padding: 30px;
+            }
+
+            .upload-icon {
+                font-size: 3em;
+            }
+        }
+
+        .view-mode {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .view-btn {
+            padding: 10px 20px;
+            font-size: 0.9em;
+        }
+
+        .view-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .view-btn.active:hover {
+            transform: translateY(-2px);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            color: #999;
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            box-shadow: none;
+        }
+
+        .tab-btn:hover {
+            color: #667eea;
+            box-shadow: none;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            box-shadow: none;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .review-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .review-item:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .reviewer-name {
+            font-weight: 700;
+            color: #333;
+        }
+
+        .review-rating {
+            color: #ffc107;
+        }
+
+        .review-date {
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .review-text {
+            color: #666;
+            line-height: 1.7;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-bottom: 10px;
+        }
+
+        .product-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .feature-icon {
+            font-size: 1.5em;
+            flex-shrink: 0;
+        }
+
+        .feature-text {
+            flex: 1;
+        }
+
+        .feature-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 3px;
+        }
+
+        .feature-desc {
+            font-size: 0.85em;
+            color: #999;
+        }
+
+        .comparison {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .comparison-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border-bottom: 1px solid #f0f0f0;
+            min-height: 50px;
+        }
+
+        .comparison-row:last-child {
+            border-bottom: none;
+        }
+
+        .comparison-cell {
+            padding: 15px;
+            display: flex;
+            align-items: center;
+        }
+
+        .comparison-label {
+            font-weight: 600;
+            color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .comparison-value {
+            color: #333;
+        }
+
+        .cart-section {
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+            padding: 20px;
+            border-radius: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .cart-title {
+            color: #2e7d32;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(46, 125, 50, 0.2);
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-total {
+            font-size: 1.3em;
+            font-weight: 800;
+            color: #2e7d32;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid rgba(46, 125, 50, 0.3);
+        }
+
+        .quality-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .quality-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            animation: fillProgress 1s ease-out;
+        }
+
+        @keyframes fillProgress {
+            from { width: 0; }
+            to { width: var(--quality-percent, 80%); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 3D Product Viewer</h1>
+            <p>Upload your image and view it from every angle - Make informed buying decisions</p>
+        </header>
+
+        <div class="content">
+            <!-- Left Section: 3D Viewer -->
+            <div class="viewer-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📸</div>
+                    <div class="upload-text">
+                        <h3>Upload Your Image</h3>
+                        <p>Drag & drop or click to select</p>
+                        <p style="font-size: 0.8em; margin-top: 5px;">PNG, JPG, JPEG, WebP - Max 10MB</p>
+                    </div>
+                    <input type="file" id="imageInput" accept="image/*">
+                </div>
+
+                <div id="canvas3d"></div>
+
+                <div class="view-mode">
+                    <button class="btn-secondary view-btn active" data-view="rotate" onclick="setViewMode('rotate')">🔄 Rotate</button>
+                    <button class="btn-secondary view-btn" data-view="zoom" onclick="setViewMode('zoom')">🔍 Zoom</button>
+                    <button class="btn-secondary view-btn" data-view="flip" onclick="setViewMode('flip')">🔀 Flip</button>
+                </div>
+
+                <div class="info-text">
+                    💡 <strong>Tip:</strong> Click and drag to rotate the image in 3D space. Use mouse wheel or pinch to zoom.
+                </div>
+            </div>
+
+            <!-- Right Section: Product Details -->
+            <div class="details-section">
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('overview')">📋 Overview</button>
+                    <button class="tab-btn" onclick="switchTab('features')">✨ Features</button>
+                    <button class="tab-btn" onclick="switchTab('reviews')">⭐ Reviews</button>
+                </div>
+
+                <!-- Overview Tab -->
+                <div id="overview" class="tab-content active">
+                    <div class="detail-box">
+                        <h3>Product Summary</h3>
+                        <p id="productSummary">Upload an image to see detailed analysis and 360° view of the product. Our AI analyzes the image to provide comprehensive details.</p>
+                    </div>
+
+                    <div class="detail-box">
+                        <h3>📊 Image Quality Metrics</h3>
+                        <div style="position: relative; z-index: 1;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span style="color: #667eea; font-weight: 600;">Image Resolution</span>
+                                <span id="qualityPercent">0%</span>
+                            </div>
+                            <div class="quality-bar">
+                                <div class="quality-fill" id="qualityFill" style="--quality-percent: 80%;"></div>
+                            </div>
+                        </div>
+                        <div class="specs">
+                            <div class="spec-item">
+                                <div class="spec-label">Dimensions</div>
+                                <div class="spec-value" id="specDimensions">-</div>
+                            </div>
+                            <div class="spec-item">
+                                <div class="spec-label">File Size</div>
+                                <div class="spec-value" id="specSize">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-box">
+                        <h3>⭐ Quality Rating</h3>
+                        <div class="rating">
+                            <span class="stars" id="qualityStars">★★★★★</span>
+                            <span id="qualityText">High Quality</span>
+                        </div>
+                        <p style="margin-top: 10px; font-size: 0.9em; color: #666;" id="qualityDetails">Upload an image to analyze quality and clarity.</p>
+                    </div>
+                </div>
+
+                <!-- Features Tab -->
+                <div id="features" class="tab-content">
+                    <div class="detail-box">
+                        <h3>✨ Key Features</h3>
+                        <div class="product-features">
+                            <div class="feature">
+                                <div class="feature-icon">🎯</div>
+                                <div class="feature-text">
+                                    <div class="feature-title">360° View</div>
+                                    <div class="feature-desc">Rotate & inspect from every angle</div>
+                                </div>
+                            </div>
+                            <div class="feature">
+                                <div class="feature-icon">🔍</div>
+                                <div class="feature-text">
+                                    <div class="feature-title">Zoom Capability</div>
+                                    <div class="feature-desc">Examine fine details closely</div>
+                                </div>
+                            </div>
+                            <div class="feature">
+                                <div class="feature-icon">📱</div>
+                                <div class="feature-text">
+                                    <div class="feature-title">Mobile Friendly</div>
+                                    <div class="feature-desc">Works on all devices</div>
+                                </div>
+                            </div>
+                            <div class="feature">
+                                <div class="feature-icon">⚡</div>
+                                <div class="feature-text">
+                                    <div class="feature-title">Fast Loading</div>
+                                    <div class="feature-desc">Instant 3D rendering</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="detail-box">
+                        <h3>🏆 Premium Benefits</h3>
+                        <div style="position: relative; z-index: 1;">
+                            <span class="badge">✓ High Resolution</span>
+                            <span class="badge">✓ Fast Delivery</span>
+                            <span class="badge">✓ Quality Assured</span><br>
+                            <span class="badge">✓ Best Price</span>
+                            <span class="badge">✓ Easy Returns</span>
+                            <span class="badge">✓ Expert Support</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reviews Tab -->
+                <div id="reviews" class="tab-content">
+                    <div class="detail-box">
+                        <h3>💬 Customer Reviews</h3>
+                        <div id="reviewsContainer">
+                            <div class="review-item">
+                                <div class="review-header">
+                                    <div>
+                                        <div class="reviewer-name">Sarah Johnson</div>
+                                        <div class="review-date">2 days ago</div>
+                                    </div>
+                                    <div class="review-rating">★★★★★</div>
+                                </div>
+                                <div class="review-text">Excellent product quality! The 3D viewer helped me see all the details before buying. Highly recommended!</div>
+                            </div>
+                            <div class="review-item">
+                                <div class="review-header">
+                                    <div>
+                                        <div class="reviewer-name">Mike Chen</div>
+                                        <div class="review-date">1 week ago</div>
+                                    </div>
+                                    <div class="review-rating">★★★★☆</div>
+                                </div>
+                                <div class="review-text">Great experience overall. The 360° view makes it easy to inspect the product. Worth the investment!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cart Section -->
+                <div class="cart-section">
+                    <div class="cart-title">🛒 Quick Purchase</div>
+                    <div class="cart-item">
+                        <span>Product Price</span>
+                        <span style="font-weight: 700; color: #667eea;">$99.99</span>
+                    </div>
+                    <div class="cart-item">
+                        <span>Shipping</span>
+                        <span style="font-weight: 600;">Free</span>
+                    </div>
+                    <div class="cart-item">
+                        <span>Tax</span>
+                        <span style="font-weight: 600;" id="taxAmount">$8.00</span>
+                    </div>
+                    <div class="cart-total">
+                        Total: $107.99
+                    </div>
+                    <button class="btn-primary" style="width: 100%; margin-top: 15px;" onclick="handleBuy()">🛒 Proceed to Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let scene, camera, renderer, mesh;
+        let currentViewMode = 'rotate';
+        let isDragging = false;
+        let previousMousePosition = { x: 0, y: 0 };
+
+        function initThreeJS() {
+            const canvas = document.getElementById('canvas3d');
+            
+            // Scene setup
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf5f7fa);
+
+            // Camera setup
+            camera = new THREE.PerspectiveCamera(
+                75,
+                canvas.clientWidth / canvas.clientHeight,
+                0.1,
+                1000
+            );
+            camera.position.z = 1.5;
+
+            // Renderer setup
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            canvas.appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+            scene.add(ambientLight);
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 5, 5);
+            scene.add(directionalLight);
+
+            // Mouse events
+            renderer.domElement.addEventListener('mousedown', onMouseDown);
+            renderer.domElement.addEventListener('mousemove', onMouseMove);
+            renderer.domElement.addEventListener('mouseup', onMouseUp);
+            renderer.domElement.addEventListener('wheel', onMouseWheel);
+
+            // Touch events for mobile
+            renderer.domElement.addEventListener('touchstart', onTouchStart);
+            renderer.domElement.addEventListener('touchmove', onTouchMove);
+            renderer.domElement.addEventListener('touchend', onTouchEnd);
+
+            // Window resize
+            window.addEventListener('resize', onWindowResize);
+
+            animate();
+        }
+
+        function loadImage(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    updateSpecifications(file, img);
+                    createMesh(img);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function createMesh(img) {
+            if (mesh) scene.remove(mesh);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.magFilter = THREE.LinearFilter;
+            texture.minFilter = THREE.LinearFilter;
+
+            const geometry = new THREE.PlaneGeometry(2, 2);
+            const material = new THREE.MeshPhongMaterial({ map: texture });
+            mesh = new THREE.Mesh(geometry, material);
+            scene.add(mesh);
+
+            updateQualityAssessment(img);
+            updateProductSummary(img);
+        }
+
+        function updateSpecifications(file, img) {
+            document.getElementById('specDimensions').textContent = `${img.width} × ${img.height}px`;
+            document.getElementById('specSize').textContent = (file.size / 1024).toFixed(2) + ' KB';
+        }
+
+        function updateQualityAssessment(img) {
+            const quality = img.width * img.height;
+            let stars = '★★★☆☆';
+            let text = 'Good Quality';
+            let qualityPercent = 60;
+
+            if (quality > 2000000) {
+                stars = '★★★★★';
+                text = 'Excellent Quality';
+                qualityPercent = 100;
+            } else if (quality > 1000000) {
+                stars = '★★★★☆';
+                text = 'Very Good Quality';
+                qualityPercent = 85;
+            } else if (quality > 500000) {
+                stars = '★★★☆☆';
+                text = 'Good Quality';
+                qualityPercent = 70;
+            } else if (quality > 200000) {
+                stars = '★★☆☆☆';
+                text = 'Fair Quality';
+                qualityPercent = 50;
+            } else {
+                stars = '★☆☆☆☆';
+                text = 'Low Quality';
+                qualityPercent = 30;
+            }
+
+            document.getElementById('qualityStars').textContent = stars;
+            document.getElementById('qualityText').textContent = text;
+            document.getElementById('qualityPercent').textContent = qualityPercent + '%';
+            document.getElementById('qualityFill').style.setProperty('--quality-percent', qualityPercent + '%');
+            document.getElementById('qualityDetails').textContent = 
+                `Resolution: ${img.width}×${img.height}px • Aspect ratio: ${(img.width/img.height).toFixed(2)}:1 • Quality Score: ${qualityPercent}%`;
+        }
+
+        function updateProductSummary(img) {
+            const aspectRatio = (img.width / img.height).toFixed(2);
+            document.getElementById('productSummary').textContent = 
+                `🎯 High-resolution image (${img.width}×${img.height}px) displayed in interactive 3D mode. \n\n✅ Rotate, zoom, and flip to examine every detail. This premium viewing experience helps you make confident purchasing decisions with full 360° visibility of the product.\n\n💡 Perfect for making informed buying choices!`;
+        }
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        function setViewMode(mode) {
+            currentViewMode = mode;
+            document.querySelectorAll('.view-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`[data-view="${mode}"]`).classList.add('active');
+        }
+
+        function onMouseDown(e) {
+            isDragging = true;
+            previousMousePosition = { x: e.clientX, y: e.clientY };
+        }
+
+        function onMouseMove(e) {
+            if (!isDragging || !mesh) return;
+
+            const deltaX = e.clientX - previousMousePosition.x;
+            const deltaY = e.clientY - previousMousePosition.y;
+
+            if (currentViewMode === 'rotate') {
+                mesh.rotation.y += deltaX * 0.01;
+                mesh.rotation.x += deltaY * 0.01;
+            } else if (currentViewMode === 'flip') {
+                mesh.rotation.z += deltaX * 0.01;
+            }
+
+            previousMousePosition = { x: e.clientX, y: e.clientY };
+        }
+
+        function onMouseUp() {
+            isDragging = false;
+        }
+
+        function onMouseWheel(e) {
+            if (!mesh) return;
+            e.preventDefault();
+            
+            if (currentViewMode === 'zoom') {
+                camera.position.z += e.deltaY * 0.001;
+                camera.position.z = Math.max(0.5, Math.min(5, camera.position.z));
+            }
+        }
+
+        let touchStartDistance = 0;
+
+        function onTouchStart(e) {
+            if (e.touches.length === 1) {
+                isDragging = true;
+                previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            } else if (e.touches.length === 2) {
+                touchStartDistance = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
+            }
+        }
+
+        function onTouchMove(e) {
+            if (e.touches.length === 1 && isDragging && mesh) {
+                const deltaX = e.touches[0].clientX - previousMousePosition.x;
+                const deltaY = e.touches[0].clientY - previousMousePosition.y;
+                mesh.rotation.y += deltaX * 0.01;
+                mesh.rotation.x += deltaY * 0.01;
+                previousMousePosition = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            } else if (e.touches.length === 2 && mesh) {
+                const touchDistance = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
+                const zoomDelta = (touchStartDistance - touchDistance) * 0.003;
+                camera.position.z += zoomDelta;
+                camera.position.z = Math.max(0.5, Math.min(5, camera.position.z));
+                touchStartDistance = touchDistance;
+            }
+        }
+
+        function onTouchEnd() {
+            isDragging = false;
+        }
+
+        function onWindowResize() {
+            const canvas = document.getElementById('canvas3d');
+            const width = canvas.clientWidth;
+            const height = canvas.clientHeight;
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Subtle auto-rotation when idle
+            if (!isDragging && mesh && currentViewMode === 'rotate') {
+                mesh.rotation.y += 0.0005;
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function handleBuy() {
+            alert('✅ SUCCESS!\n\n🛒 Product added to your cart\n💳 Proceeding to secure checkout\n🚚 Free shipping on this order\n\nThank you for shopping with us!\nYour order will be delivered within 2-3 business days.');
+            
+            // Add some animations
+            document.querySelector('.buy-btn').textContent = '✅ Added to Cart!';
+            setTimeout(() => {
+                document.querySelector('.buy-btn').textContent = '🛒 Proceed to Checkout';
+            }, 2000);
+        }
+
+        // File upload handling
+        const uploadArea = document.getElementById('uploadArea');
+        const imageInput = document.getElementById('imageInput');
+
+        uploadArea.addEventListener('click', () => imageInput.click());
+
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                loadImage(file);
+            }
+        });
+
+        imageInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                loadImage(e.target.files[0]);
+            }
+        });
+
+        // Initialize
+        window.addEventListener('load', initThreeJS);
+    </script>
+</body>
+</html>
